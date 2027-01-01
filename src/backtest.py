@@ -18,6 +18,20 @@ def var_glissante(pnl, methode):
         var = -(fen.mean() + norm.ppf(1 - ALPHA) * fen.std())
     return var.shift(1).dropna()
 
+LAMBDA = 0.94
+
+def vol_ewma(pnl):
+    """Volatilité EWMA (RiskMetrics) : celle du jour t est estimée avec les données jusqu'à t-1."""
+    variance = pnl.pow(2).ewm(alpha=1 - LAMBDA, adjust=False).mean()
+    return np.sqrt(variance).shift(1)
+
+def var_filtree(pnl):
+    """Simulation historique filtrée : chocs standardisés × volatilité actuelle."""
+    sigma = vol_ewma(pnl)
+    z = pnl / sigma                                   # chocs standardisés
+    q = z.rolling(FENETRE).quantile(1 - ALPHA)        # 1 % pire des chocs
+    return (-(q.shift(1) * sigma)).dropna()           # rien après t-1
+
 def test_kupiec(exceptions, p=1 - ALPHA):
     """Le nombre de dépassements est-il cohérent avec 1 % ? (rapport de vraisemblance, loi du khi-deux à 1 degré de liberté)"""
     n, x = len(exceptions), exceptions.sum()
@@ -45,8 +59,8 @@ if __name__ == "__main__":
     pnl = pnl_portefeuille(rendements(prix_en_eur(get_prices())))
 
     lignes, vars_ = [], {}
-    for methode in ["historique", "paramétrique"]:
-        var = var_glissante(pnl, methode)
+        for methode in ["historique", "paramétrique", "filtrée (EWMA)"]:
+        var = var_filtree(pnl) if methode.startswith("filtrée") else var_glissante(pnl, methode)
         vars_[methode] = var
         p = pnl.loc[var.index]
         exc = p < -var
@@ -75,6 +89,7 @@ if __name__ == "__main__":
     plt.plot(p.index, p, lw=0.5, color="grey", label="P&L quotidien")
     plt.plot(var_h.index, -var_h, color="C3", label="−VaR 99 % historique")
     plt.plot(vars_["paramétrique"].index, -vars_["paramétrique"], color="C0", label="−VaR 99 % paramétrique")
+    plt.plot(vars_["filtrée (EWMA)"].index, -vars_["filtrée (EWMA)"], color="C2", label="−VaR 99 % filtrée (EWMA)")
     plt.scatter(p.index[exc], p[exc], color="red", s=12, zorder=3, label="Dépassements (historique)")
     plt.title("Backtesting de la VaR 99 % à 1 jour (fenêtre glissante de 250 jours)")
     plt.ylabel("€"); plt.legend(); plt.tight_layout()
