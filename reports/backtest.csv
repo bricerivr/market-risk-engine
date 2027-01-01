@@ -1,0 +1,3 @@
+Méthode,Jours testés,Dépassements,Attendus (1 %),Kupiec p-value,Christoffersen p-value,250 derniers jours,Feu Bâle actuel,Pire fenêtre 250 j,Fin pire fenêtre
+historique,2875,45,28.8,0.005,0.001,3,VERT,11,2020-03-18
+paramétrique,2875,61,28.8,0.0,0.0,7,JAUNE,17,2020-06-11
