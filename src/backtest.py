@@ -59,7 +59,7 @@ if __name__ == "__main__":
     pnl = pnl_portefeuille(rendements(prix_en_eur(get_prices())))
 
     lignes, vars_ = [], {}
-        for methode in ["historique", "paramétrique", "filtrée (EWMA)"]:
+    for methode in ["historique", "paramétrique", "filtrée (EWMA)"]:
         var = var_filtree(pnl) if methode.startswith("filtrée") else var_glissante(pnl, methode)
         vars_[methode] = var
         p = pnl.loc[var.index]
