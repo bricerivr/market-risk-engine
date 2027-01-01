@@ -1,0 +1,9 @@
+Scénario,Type,P&L (€),% du portefeuille,× VaR 10 j
+Lehman 2008,Historique,-1143215.0,-11.4,2.0
+Dette souveraine 2011,Historique,-347036.0,-3.5,0.6
+Covid 2020,Historique,-2240597.0,-22.4,3.9
+Choc de taux 2022,Historique,-1618514.0,-16.2,2.8
+Krach actions −30 %,Hypothétique,-1650000.0,-16.5,2.9
+Taux +200 pb,Hypothétique,-1061087.0,-10.6,1.9
+Stagflation,Hypothétique,-896727.0,-9.0,1.6
+Dollar −15 %,Hypothétique,-586957.0,-5.9,1.0
